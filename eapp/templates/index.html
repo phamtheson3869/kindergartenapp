@@ -1,0 +1,36 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Trang chủ - Quản lý Trường Mẫu Giáo{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-primary text-white rounded-3">
+    <h1 class="fw-bold">Hệ thống Quản lý Trường Mẫu Giáo</h1>
+    <p class="fs-5 mb-0">Quản lý danh sách trẻ, sức khoẻ hàng ngày, thu học phí và thống kê báo cáo.</p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-bold">Sĩ số hiện tại của các lớp</div>
+    <div class="card-body">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên lớp</th>
+                    <th class="text-center">Sĩ số hiện tại</th>
+                    <th class="text-center">Tối đa (YC5)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in class_stats %}
+                <tr>
+                    <td>{{ s[0] }}</td>
+                    <td class="fw-semibold">{{ s[1] }}</td>
+                    <td class="text-center"><span class="badge bg-primary">{{ s[2] }}</span></td>
+                    <td class="text-center">{{ reg.max_children_per_class }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đăng ký{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-4">
+            <h2 class="text-center text-primary mb-3">ĐĂNG KÝ TÀI KHOẢN</h2>
+            <form method="post" action="/register">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Họ tên" required>
+                    <label for="name">Họ tên giáo viên</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="username" name="username" placeholder="Tên đăng nhập" required>
+                    <label for="username">Tên đăng nhập</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Mật khẩu" required>
+                    <label for="password">Mật khẩu</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="password" class="form-control" id="confirm" name="confirm" placeholder="Xác nhận mật khẩu" required>
+                    <label for="confirm">Xác nhận mật khẩu</label>
+                </div>
+                <button class="btn btn-success w-100 py-2 fw-semibold">Đăng ký</button>
+            </form>
+            <div class="text-center mt-3 small">
+                Đã có tài khoản? <a href="/login">Đăng nhập</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
