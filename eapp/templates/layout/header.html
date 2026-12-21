@@ -1,52 +1,52 @@
-<nav class="navbar navbar-expand-sm bg-primary navbar-dark shadow-sm">
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">Mầm Non Hạnh Phúc</a>
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/" style="color: #1f9d8b;">
+            <span class="fs-4">🌼</span>
+            <span>Mẫu giáo Overdose</span>
+        </a>
+
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto">
+            <!-- Menu giữa -->
+            <ul class="navbar-nav mx-auto gap-lg-2 fw-medium">
                 <li class="nav-item">
-                    <a class="nav-link active" href="/">Trang chủ</a>
-                </li>
-                {% if current_user.is_authenticated %}
-                 <li class="nav-item">
-                    <a class="nav-link" href="/">Quản lý số lượng</a>
+                    <a class="nav-link {% if request.path == '/' %}fw-bold{% endif %}"
+                       style="{% if request.path == '/' %}color: #1f9d8b;{% endif %}" href="/">Trang chủ</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/children">Danh sách trẻ</a>
+                    <a class="nav-link {% if request.path.startswith('/children') %}fw-bold{% endif %}"
+                       style="{% if request.path.startswith('/children') %}color: #1f9d8b;{% endif %}" href="/children">Quản lý lớp</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/health">Sức khoẻ</a>
+                    <a class="nav-link {% if request.path.startswith('/health') %}fw-bold{% endif %}"
+                       style="{% if request.path.startswith('/health') %}color: #1f9d8b;{% endif %}" href="/health">Sức khoẻ</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/tuition">Thu học phí</a>
+                    <a class="nav-link {% if request.path.startswith('/tuition') %}fw-bold{% endif %}"
+                       style="{% if request.path.startswith('/tuition') %}color: #1f9d8b;{% endif %}" href="/tuition">Học phí</a>
                 </li>
-                {% if current_user.user_role == UserRoleEnum.ADMIN %}
                 <li class="nav-item">
-                    <a class="nav-link text-warning fw-semibold" href="/admin">Quản trị</a>
+                    <a class="nav-link" href="/admin/statsview/">Thống kê</a>
                 </li>
-                {% endif %}
-                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="/admin/regulation/">Quy định</a>
+                </li>
             </ul>
 
-            <ul class="navbar-nav">
+            <!-- Nút tài khoản bên phải -->
+            <div class="d-flex align-items-center gap-2">
                 {% if current_user.is_authenticated %}
-                <li class="nav-item">
-                    <span class="nav-link text-white">Chào {{ current_user.name }}!</span>
-                </li>
-                <li class="nav-item">
-                    <a class="btn btn-outline-light btn-sm ms-2" href="/logout">Đăng xuất</a>
-                </li>
+                    <span class="small text-muted me-1">Chào, <strong>{{ current_user.name }}</strong></span>
+                    <a href="/logout" class="btn btn-outline-danger btn-sm rounded-pill px-3">Đăng xuất</a>
                 {% else %}
-                <li class="nav-item">
-                    <a class="btn btn-outline-light btn-sm me-2" href="/login">Đăng nhập</a>
-                </li>
-                <li class="nav-item">
-                    <a class="btn btn-warning btn-sm fw-semibold" href="/register">Đăng ký</a>
-                </li>
+                    <a href="/login" class="btn btn-outline-secondary rounded-pill px-4">Đăng nhập</a>
+                    <a href="/register" class="btn text-white rounded-pill px-4" style="background-color: #1f9d8b;">Đăng ký</a>
                 {% endif %}
-            </ul>
+            </div>
         </div>
     </div>
 </nav>

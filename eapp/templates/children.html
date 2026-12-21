@@ -1,0 +1,171 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Quản lý lớp &amp; Danh sách trẻ{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold text-mint mb-1">Quản Lý Lớp &amp; Sĩ Số Trẻ</h2>
+        <p class="text-muted small mb-0">
+            Quy định hiện hành: mỗi lớp tối đa <strong>{{ reg.max_children_per_class }} trẻ</strong>.
+            Chọn một lớp bên dưới để xem danh sách trẻ tương ứng.
+        </p>
+    </div>
+    <button class="btn btn-amber rounded-pill px-4 fw-semibold" data-bs-toggle="modal" data-bs-target="#addChildModal">
+        + Thêm trẻ mới
+    </button>
+</div>
+
+<!-- 1. THẺ XEM SĨ SỐ TỪNG LỚP -->
+<div class="row g-3 mb-4">
+    {% for c in classrooms %}
+        {% set count = class_counts[c.id] %}
+        {% set pct = (count / reg.max_children_per_class * 100) | round(0) | int %}
+        {% set is_selected = (selected_classroom_id == c.id) %}
+        <div class="col-md-4">
+            <a href="/children?classroom_id={{ c.id }}" class="text-decoration-none text-dark">
+                <div class="card card-soft p-3 h-100 {% if is_selected %}border-2 border-success bg-mint-soft{% else %}bg-white{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="fw-bold mb-0 text-mint">{{ c.name }}</h5>
+                        <span class="badge rounded-pill {% if count >= reg.max_children_per_class %}bg-danger{% else %}btn-mint{% endif %}">
+                            {{ count }} / {{ reg.max_children_per_class }} trẻ
+                        </span>
+                    </div>
+                    <div class="small text-muted mb-2">GVCN: {{ c.teacher_name or 'Chưa phân công' }}</div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if count >= reg.max_children_per_class %}bg-danger{% else %}bg-success{% endif %}"
+                             style="width: {{ pct }}%;"></div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- 2. THANH TÌM KIẾM & LỌC -->
+<div class="card card-soft bg-white p-3 mb-4">
+    <form method="get" action="/children" class="row g-2 align-items-center">
+        <div class="col-md-4">
+            <select name="classroom_id" class="form-select">
+                <option value="">-- Xem tất cả các lớp --</option>
+                {% for c in classrooms %}
+                <option value="{{ c.id }}" {% if selected_classroom_id == c.id %}selected{% endif %}>
+                    {{ c.name }} ({{ class_counts[c.id] }}/{{ reg.max_children_per_class }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <input type="text" name="kw" value="{{ kw }}" class="form-control" placeholder="Tìm theo họ tên trẻ...">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-mint flex-grow-1">Tìm kiếm</button>
+            <a href="/children" class="btn btn-outline-secondary">Tất cả</a>
+        </div>
+    </form>
+</div>
+
+<!-- 3. BIỂU MẪU DANH SÁCH LỚP (ĐÚNG ĐỀ BÀI) -->
+<div class="card card-soft bg-white overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-mint-soft">
+                <tr>
+                    <th class="text-center" style="width: 60px;">STT</th>
+                    <th>Họ tên trẻ</th>
+                    <th>Ngày sinh</th>
+                    <th class="text-center">Giới tính</th>
+                    <th>Phụ huynh</th>
+                    <th>SĐT liên hệ</th>
+                    <th>Lớp</th>
+                    <th class="text-center" style="width: 80px;">Xóa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ch in children %}
+                <tr>
+                    <td class="text-center fw-semibold">{{ loop.index }}</td>
+                    <td class="fw-semibold">{{ ch.full_name }}</td>
+                    <td>{{ ch.birth_date.strftime('%d/%m/%Y') }}</td>
+                    <td class="text-center">
+                        {% if ch.gender.value == 'Nam' %}
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">Nam</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3">Nữ</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ ch.parent_name }}</td>
+                    <td>{{ ch.parent_phone }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ ch.classroom.name }}</span></td>
+                    <td class="text-center">
+                        <form method="post" action="/children/delete/{{ ch.id }}"
+                              onsubmit="return confirm('Xóa hồ sơ bé {{ ch.full_name }}?');">
+                            <button class="btn btn-outline-danger btn-sm rounded-pill">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Chưa có trẻ nào trong danh sách.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL THÊM TRẺ MỚI -->
+<div class="modal fade" id="addChildModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <form method="post" action="/children/add">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-mint">Thêm trẻ vào danh sách lớp</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ tên trẻ</label>
+                        <input type="text" name="full_name" class="form-control" placeholder="VD: Nguyễn Gia Hân" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-semibold">Ngày sinh</label>
+                            <input type="date" name="birth_date" class="form-control" required>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label small fw-semibold">Giới tính</label>
+                            <select name="gender" class="form-select">
+                                <option value="Nữ">Nữ</option>
+                                <option value="Nam">Nam</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Họ tên phụ huynh</label>
+                        <input type="text" name="parent_name" class="form-control" placeholder="VD: Nguyễn Triều Nguyệt" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">SĐT liên hệ</label>
+                        <input type="text" name="parent_phone" class="form-control" placeholder="VD: 0965544789" required>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Chọn lớp học</label>
+                        <select name="classroom_id" class="form-select" required>
+                            {% for c in classrooms %}
+                            <option value="{{ c.id }}" {% if selected_classroom_id == c.id %}selected{% endif %}>
+                                {{ c.name }} ({{ class_counts[c.id] }}/{{ reg.max_children_per_class }} trẻ)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-mint rounded-pill px-4 fw-semibold">Lưu hồ sơ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

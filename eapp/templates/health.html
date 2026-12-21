@@ -1,0 +1,128 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Ghi nhận sức khoẻ hàng ngày{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="fw-bold text-mint mb-1">Ghi Nhận Sức Khoẻ Hàng Ngày</h2>
+    <p class="text-muted small mb-0">
+        Quy định: Nếu nhiệt độ <strong>&gt; {{ reg.fever_threshold }}°C</strong> hệ thống sẽ tự động <strong>cảnh báo trẻ sốt</strong>.
+    </p>
+</div>
+
+<div class="row g-4">
+    <!-- FORM GHI NHẬN -->
+    <div class="col-lg-4">
+        <div class="card card-soft bg-white p-4">
+            <h5 class="fw-bold text-mint mb-3">Nhập chỉ số sức khoẻ</h5>
+            <form method="post" action="/health">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Chọn trẻ</label>
+                    <select name="child_id" class="form-select" required>
+                        {% for ch in children %}
+                        <option value="{{ ch.id }}">{{ ch.full_name }} ({{ ch.classroom.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Ngày kiểm tra</label>
+                    <input type="date" name="record_date" class="form-control" value="{{ today_str }}" required>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label small fw-semibold">Cân nặng (kg)</label>
+                        <input type="number" step="0.1" name="weight" class="form-control" placeholder="15" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label small fw-semibold">Nhiệt độ (°C)</label>
+                        <input type="number" step="0.1" id="temperature" name="temperature"
+                               data-threshold="{{ reg.fever_threshold }}"
+                               class="form-control" placeholder="36.8" required>
+                    </div>
+                </div>
+
+                <div id="feverWarning" class="alert alert-danger py-2 small d-none">
+                    <strong>Cảnh báo sốt!</strong> Nhiệt độ vượt quá {{ reg.fever_threshold }}°C.
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Ghi chú</label>
+                    <textarea name="note" rows="2" class="form-control" placeholder="VD: Bình thường"></textarea>
+                </div>
+                <button type="submit" class="btn btn-mint w-100 rounded-pill py-2 fw-semibold">
+                    Lưu ghi nhận
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BIỂU MẪU GHI NHẬN SỨC KHOẺ (ĐÚNG ĐỀ BÀI) -->
+    <div class="col-lg-8">
+        <div class="card card-soft bg-white p-3 mb-3">
+            <form method="get" action="/health" class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <input type="date" name="date" value="{{ filter_date }}" class="form-control">
+                </div>
+                <div class="col-md-4">
+                    <select name="classroom_id" class="form-select">
+                        <option value="">-- Tất cả lớp --</option>
+                        {% for c in classrooms %}
+                        <option value="{{ c.id }}" {% if selected_classroom_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-center justify-content-between">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="only_fever" value="1" id="onlyFever"
+                               {% if only_fever %}checked{% endif %}>
+                        <label class="form-check-label small text-danger fw-semibold" for="onlyFever">Chỉ trẻ sốt</label>
+                    </div>
+                    <button type="submit" class="btn btn-amber btn-sm rounded-pill px-3">Lọc</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card card-soft bg-white overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-mint-soft">
+                        <tr>
+                            <th class="text-center" style="width: 55px;">STT</th>
+                            <th>Họ tên trẻ</th>
+                            <th class="text-center">Ngày</th>
+                            <th class="text-center">Cân nặng (kg)</th>
+                            <th class="text-center">Nhiệt độ</th>
+                            <th>Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in records %}
+                        <tr class="{% if rec.is_fever %}fever-row{% endif %}">
+                            <td class="text-center">{{ loop.index }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ rec.child.full_name }}</div>
+                                <small class="text-muted">{{ rec.child.classroom.name }}</small>
+                            </td>
+                            <td class="text-center small">{{ rec.record_date.strftime('%d/%m/%Y') }}</td>
+                            <td class="text-center">{{ rec.weight }}</td>
+                            <td class="text-center">
+                                {% if rec.is_fever %}
+                                    <span class="badge bg-danger rounded-pill px-3">{{ rec.temperature }}°C - Sốt!</span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3">{{ rec.temperature }}°C</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ rec.note }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Chưa có bản ghi sức khoẻ nào.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

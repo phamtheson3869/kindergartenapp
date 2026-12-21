@@ -28,15 +28,15 @@ if __name__ == '__main__':
             db.session.add(User(name='Quản trị viên', username='admin', password=md5('123456'),
                                 user_role=UserRoleEnum.ADMIN))
         if User.query.filter_by(username='giaovien').count() == 0:
-            db.session.add(User(name='Cô Lan', username='giaovien', password=md5('123456'),
+            db.session.add(User(name='cô Hà', username='giaovien', password=md5('123456'),
                                 user_role=UserRoleEnum.USER))
         db.session.commit()
 
         if Classroom.query.count() == 0:
             db.session.add_all([
-                Classroom(name='Lớp Mầm 1', teacher_name='Cô Nguyễn Thị Lan'),
-                Classroom(name='Lớp Chồi 1', teacher_name='Cô Trần Thu Hà'),
-                Classroom(name='Lớp Lá 1', teacher_name='Cô Lê Minh Anh'),
+                Classroom(name='Lớp Mầm 1', teacher_name='Cô Nguyễn Thanh Hà'),
+                Classroom(name='Lớp Chồi 1', teacher_name='Cô Lý Vũ Minh Thư'),
+                Classroom(name='Lớp Lá 1', teacher_name='Cô Nguyễn Đỗ Mỹ Trà'),
             ])
             db.session.commit()
 

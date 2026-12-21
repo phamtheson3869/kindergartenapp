@@ -1,36 +1,114 @@
 {% extends 'layout/base.html' %}
 
-{% block title %}Trang chủ - Quản lý Trường Mẫu Giáo{% endblock %}
+{% block title %}Trang chủ - Mẫu giáo Overdose{% endblock %}
 
 {% block content %}
-<div class="p-5 mb-4 bg-primary text-white rounded-3">
-    <h1 class="fw-bold">Hệ thống Quản lý Trường Mẫu Giáo</h1>
-    <p class="fs-5 mb-0">Quản lý danh sách trẻ, sức khoẻ hàng ngày, thu học phí và thống kê báo cáo.</p>
-</div>
+<!-- 1. BANNER GIỚI THIỆU TRƯỜNG -->
+<div class="rounded-4 p-4 p-lg-5 mb-5 shadow-sm"
+     style="background: linear-gradient(120deg, #fff9f2 0%, #e8f8f5 100%);">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <h1 class="display-5 fw-bold mb-3" style="color: #177e6f;">
+                Ngôi Nhà Thứ Hai <span style="color: #f2994a;">Của Bé</span>
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Trường <strong>Mẫu giáo Overdose</strong> mang đến môi trường học tập an toàn,
+                sáng tạo và tràn đầy yêu thương cho những năm tháng đầu đời của bé.
+            </p>
 
-<div class="card shadow-sm">
-    <div class="card-header bg-white fw-bold">Sĩ số hiện tại của các lớp</div>
-    <div class="card-body">
-        <table class="table table-hover mb-0">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Tên lớp</th>
-                    <th class="text-center">Sĩ số hiện tại</th>
-                    <th class="text-center">Tối đa (YC5)</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for s in class_stats %}
-                <tr>
-                    <td>{{ s[0] }}</td>
-                    <td class="fw-semibold">{{ s[1] }}</td>
-                    <td class="text-center"><span class="badge bg-primary">{{ s[2] }}</span></td>
-                    <td class="text-center">{{ reg.max_children_per_class }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <div class="d-flex flex-wrap gap-3 mb-4">
+                <a href="#khoi-lop" class="btn btn-lg text-white rounded-pill px-4 shadow-sm"
+                   style="background-color: #f2994a; text-align: center;">
+                    Tìm hiểu thêm →
+                </a>
+            </div>
+
+
+        </div>
+
+        <!-- Ảnh banner chính -->
+        <div class="col-lg-6">
+            <img src="{{ url_for('static', filename='img/school.jpg') }}"
+                 onerror="this.src='https://placehold.co/650x380/e8f8f5/177e6f?text=Anh+Banner+(static/img/school.jpg)';"
+                 class="img-fluid rounded-4 shadow-sm w-100"
+                 style="max-height: 360px; object-fit: cover;"
+                 alt="Mẫu giáo Overdose">
+        </div>
     </div>
 </div>
+
+<!-- 2. KHÁM PHÁ CÁC KHỐI LỚP -->
+<div id="khoi-lop" class="mb-5">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Khám Phá Các Khối Lớp</h2>
+        <p class="text-muted mb-0">Các chương trình học được thiết kế phù hợp cho từng độ tuổi phát triển của bé</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Lớp Mầm -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='img/lopmam.jpg') }}"
+                         onerror="this.src='https://placehold.co/450x260/e6f7f4/1f9d8b?text=Lop+Mam+(lopmam.jpg)';"
+                         class="card-img-top" style="height: 210px; object-fit: cover;" alt="Lớp Mầm">
+                    <span class="badge rounded-pill px-3 py-2 position-absolute top-0 start-0 m-3"
+                          style="background-color: #1f9d8b;">Lớp Mầm</span>
+                    <span class="badge bg-white text-dark rounded-pill px-3 py-2 position-absolute top-0 end-0 m-3 shadow-sm">
+                        2 - 3 tuổi
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-0">
+                        Phát triển giác quan, vận động tinh và giúp bé làm quen với môi trường tập thể.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lớp Chồi -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='img/lopchoi.jpg') }}"
+                         onerror="this.src='https://placehold.co/450x260/fff3e6/f2994a?text=Lop+Choi+(lopchoi.jpg)';"
+                         class="card-img-top" style="height: 210px; object-fit: cover;" alt="Lớp Chồi">
+                    <span class="badge rounded-pill px-3 py-2 position-absolute top-0 start-0 m-3"
+                          style="background-color: #f2994a;">Lớp Chồi</span>
+                    <span class="badge bg-white text-dark rounded-pill px-3 py-2 position-absolute top-0 end-0 m-3 shadow-sm">
+                        3 - 4 tuổi
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-0">
+                        Khám phá thế giới xung quanh qua truyện kể, âm nhạc, nghệ thuật và sáng tạo.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lớp Lá -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="position-relative">
+                    <img src="{{ url_for('static', filename='img/lopla.jpg') }}"
+                         onerror="this.src='https://placehold.co/450x260/eef9ed/52a447?text=Lop+La+(lopla.jpg)';"
+                         class="card-img-top" style="height: 210px; object-fit: cover;" alt="Lớp Lá">
+                    <span class="badge rounded-pill px-3 py-2 position-absolute top-0 start-0 m-3"
+                          style="background-color: #52a447;">Lớp Lá</span>
+                    <span class="badge bg-white text-dark rounded-pill px-3 py-2 position-absolute top-0 end-0 m-3 shadow-sm">
+                        4 - 5 tuổi
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary mb-0">
+                        Trang bị kỹ năng xã hội, tư duy logic, sẵn sàng vững bước vào lớp 1.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 {% endblock %}
